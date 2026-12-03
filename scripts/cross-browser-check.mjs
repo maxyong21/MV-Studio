@@ -144,6 +144,44 @@ try{
         await page.waitForFunction(()=>!document.querySelector('.profile-card'));
         assert.equal((await servers.db.query('select count(*)::int as n from public.profile_requests where admin_notes=$1',['Video sent '+name])).rows[0].n,0);
       });
+      await step('WhatsApp follow-up: phone checks, landline alert, open link, mark sent and undo',async()=>{
+        // Never reach the real WhatsApp: answer wa.me locally and close whatever opens.
+        await page.context().route('https://wa.me/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<title>wa</title>'}));
+        await page.click('.rail-item:has-text("WhatsApp follow-up")');await page.waitForSelector('.wa-followup .wa-panel');
+        await page.waitForFunction(()=>!document.querySelector('.wa-followup .entity-toolbar button[disabled]'));
+        const business='Key2Win '+name;
+        await page.fill('.wa-panel textarea[placeholder*="Key2Win"]',[business+' <012-345 6789>','Kim Florist Office, 07-224 3663','Bad Line <call me>',business+' again <+60 12-345 6789>'].join('\n'));
+        await page.waitForFunction(()=>document.querySelectorAll('.wa-row').length===4);
+        const rows=page.locator('.wa-row');
+        // A mobile number gets a working link with the business name filled in.
+        const href=await rows.nth(0).locator('a.wa-open').getAttribute('href');
+        const link=new URL(href);assert.equal(link.origin+link.pathname,'https://wa.me/60123456789');
+        assert.ok(link.searchParams.get('text').includes(business),'Business name missing from the message');
+        assert.ok(link.searchParams.get('text').includes('Vincent Teo'));
+        // A landline shows an alert, and the button stays off until the admin confirms it uses WhatsApp.
+        assert.match(await rows.nth(1).locator('.wa-alert[role=alert]').textContent(),/landline/i);
+        assert.equal(await rows.nth(1).locator('button.wa-open').isDisabled(),true);
+        await rows.nth(1).locator('.wa-confirm input').check();
+        assert.match(await rows.nth(1).locator('a.wa-open').getAttribute('href'),/^https:\/\/wa\.me\/6072243663\?text=/);
+        // Not a number at all: an alert and no WhatsApp button. Same number twice: flagged.
+        assert.match(await rows.nth(2).locator('.wa-alert').textContent(),/not a phone number/i);
+        assert.equal(await rows.nth(2).locator('.wa-open').count(),0);
+        assert.match(await rows.nth(3).locator('.wa-alert').textContent(),/Same number as line 1/);
+        // A broken template switches every button off.
+        const message=page.locator('.wa-panel textarea').first();const original=await message.inputValue();
+        await message.fill('Hi {{company}}');await page.waitForSelector('#wa-template-error');
+        assert.equal(await rows.nth(0).locator('button.wa-open').isDisabled(),true);
+        await message.fill(original);await page.waitForSelector('#wa-template-error',{state:'detached'});
+        // Open WhatsApp, then record the send in the shared list, then undo it.
+        const popup=page.waitForEvent('popup');await rows.nth(0).locator('a.wa-open').click();await (await popup).close();
+        await rows.nth(0).locator('.wa-mark').click();await rows.nth(0).locator('.wa-done').waitFor();
+        const saved=(await servers.db.query('select phone,business_name,sent_by from public.whatsapp_followups where business_name=$1',[business])).rows;
+        assert.equal(saved.length,1);assert.equal(saved[0].phone,'60123456789');assert.ok(saved[0].sent_by);
+        for(const width of [390,1440]){await page.setViewportSize({width,height:900});assert.equal(await overflow(page),false,'WhatsApp follow-up overflows at '+width+'px');}
+        await rows.nth(0).locator('.wa-undo').click();await rows.nth(0).locator('a.wa-open').waitFor();
+        assert.equal((await servers.db.query('select count(*)::int as n from public.whatsapp_followups where business_name=$1',[business])).rows[0].n,0);
+        await page.context().unroute('https://wa.me/**');
+      });
       assert.deepEqual(problems,[],'No script or console errors');
       results[name]={passed:true,version:browser.version(),checks:done};
     }catch(error){

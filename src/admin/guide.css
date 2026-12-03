@@ -57,6 +57,9 @@
 @media (prefers-reduced-motion: reduce) { .admin-guide-hint svg { transition: none; } }
 
 .wg-hide-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Each menu item holds its own hidden text. Otherwise the text is placed against the page, outside the
+   scrolling phone menu, and widens the whole admin (the "new" label in a menu badge did this). */
+.admin-nav-list .rail-item { position: relative; }
 .content-save { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
 .unsaved-flag { padding: 5px 11px; border-radius: 99px; background: #fff3ec; border: 1px solid #e3b9a8; color: #8a3a20; font-size: 13px; font-weight: 700; white-space: nowrap; }
 :root[data-theme=dark] .unsaved-flag { background: #3a2a22; border-color: #7a5142; color: #fde3d6; }

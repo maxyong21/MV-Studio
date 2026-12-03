@@ -3,7 +3,7 @@
 // here; AdminGuide.jsx only lays it out.
 export const navGroups=[
   ['Today',['overview']],
-  ['Customers',['enquiries','quotations','profile_requests','marketing','chatbot']],
+  ['Customers',['enquiries','quotations','profile_requests','marketing','whatsapp_followup','chatbot']],
   ['Website content',['services','feature_options','projects','team_members','promotions','testimonials','faqs','site_content']],
   ['Housekeeping',['trash','security','system_status']],
 ];
@@ -46,6 +46,12 @@ export const guides={
     where:'Private. The customer fills in the form at /business-profile-form. Send them that link after they agree to the service.',
     steps:['Open a request to read the business details. “Copy all details” puts them on your clipboard.','Ask the customer for their logo and photos on WhatsApp.','Change the status as you go: in progress, waiting for Google verification, then done.','Keep private notes, such as the date the verification video was sent.'],
     notes:['A request stays “New” until you change its status.','Deleting a request erases the customer’s details for good. It does not go to Recently deleted.','If the database cannot be reached when a customer submits, their details are emailed to you instead and do not appear here.'],
+  },
+  whatsapp_followup:{
+    purpose:'Follow up businesses you emailed. Paste their names and mobile numbers, and each gets a WhatsApp button with your message already written.',
+    where:'In WhatsApp, from your own phone or WhatsApp Web. Nothing is sent until you press Send there.',
+    steps:['Choose the language and check the message. {{business}} becomes each business name.','Paste one business per line: Business name <012-345 6789>.','Press “Open WhatsApp” on a business, check the chat, and press Send in WhatsApp.','Come back and press “I sent it”, so the team knows that business was messaged.'],
+    notes:['Landlines, 015 internet lines and 1-300 / 1-800 numbers are flagged: they rarely have WhatsApp.','A business messaged before is flagged, so nobody messages it twice.','Send at most about 15 a day from a new number. WhatsApp restricts numbers that message many strangers.','The message stays in this browser. The list of who was messaged is shared by the team.'],
   },
   marketing:{
     purpose:'Write an email and send it to businesses you want to introduce the studio to, or to existing customers.',

@@ -31,7 +31,7 @@ export async function browserServers({prerender=false}={}){
   const adminRequest=req=>[`Bearer ${token}`,`Bearer ${token2}`].includes(req.headers.authorization);
   const deps={env,createAdmin:()=>client(db,adminId,[token,token2]),sendMail:async message=>{mails++;mailPayloads.push(message);return {messageId:`<local-email-${mails}@gmail.test>`};}};
   const profile=createProfileHandler(deps),report=createReportHandler(deps),submit=createSubmitHandler(deps),retry=createRetryHandler(deps),chatbot=createChatbotHandler(deps),chatbotAdmin=createChatbotAdminHandler(deps);
-  const tables=new Set(['admin_users','site_content','services','projects','team_members','promotions','feature_options','testimonials','enquiries','enquiry_status_history','enquiry_quotes','faqs','profile_requests','quotations','quotation_signatures']);
+  const tables=new Set(['admin_users','site_content','services','projects','team_members','promotions','feature_options','testimonials','enquiries','enquiry_status_history','enquiry_quotes','faqs','profile_requests','quotations','quotation_signatures','whatsapp_followups']);
   const identifier=value=>{if(!/^[a-z_]+$/.test(value))throw new Error('Invalid field');return `"${value}"`;};
   const fixture=createServer(async(req,res)=>{
     if(['http://127.0.0.1:4187','http://127.0.0.1:4188'].includes(req.headers.origin)){
@@ -115,7 +115,7 @@ export async function browserServers({prerender=false}={}){
       if(url.pathname.startsWith('/rest/v1/')){
         const table=url.pathname.split('/').at(-1);if(!tables.has(table)){send({message:'Unknown table'},404);return;}
         const isAdmin=adminRequest(req);
-        if(!isAdmin&&(req.method!=='GET'||['enquiries','admin_users','profile_requests','quotations','quotation_signatures'].includes(table))){send({message:'Not authorized'},403);return;}
+        if(!isAdmin&&(req.method!=='GET'||['enquiries','admin_users','profile_requests','quotations','quotation_signatures','whatsapp_followups'].includes(table))){send({message:'Not authorized'},403);return;}
         const values=[];const param=value=>{values.push(value!==null&&typeof value==='object'?JSON.stringify(value):value);return `$${values.length}`;};
         const clauses=[];
         for(const [key,value] of url.searchParams){
