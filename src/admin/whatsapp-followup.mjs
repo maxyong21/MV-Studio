@@ -39,6 +39,8 @@ export function classifyPhone(input){
   else if(digits.startsWith('0'))international=`60${digits.slice(1)}`;
   else return {ok:false,kind:'invalid',message:'Start the number with 0 (for example 012-345 6789) or with the country code (+60).'};
   if(!/^[1-9]\d{7,14}$/.test(international))return {ok:false,kind:'invalid',message:'This number has too few or too many digits.'};
+  // Singapore numbers have 8 digits: 8 or 9 start a mobile, 6 a landline, 3 an internet line.
+  if(/^65[36]\d{7}$/.test(international))return {ok:false,warn:true,kind:international[2]==='6'?'landline':'voip',digits:international,display:`+65 ${international.slice(2,6)} ${international.slice(6)}`,message:'This is a Singapore office or internet line, which usually cannot receive WhatsApp. Find the business’s mobile or WhatsApp number instead.'};
   if(!international.startsWith('60'))return {ok:true,kind:'international',digits:international,display:`+${international}`,message:'This number is outside Malaysia. Check the country code before sending.'};
   const national=international.slice(2);
   const display=formatMalaysian(national);

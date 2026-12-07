@@ -14,6 +14,8 @@ test('mobile numbers open WhatsApp; landlines, internet lines and toll-free numb
     ['0060 13-921 1136','mobile','60139211136',true],
     ['+65 9123 4567','international','6591234567',true],
     ['07-224 3663','landline','6072243663',false],
+    ['+65 6988 6675','landline','6569886675',false],
+    ['+65 3157 1234','voip','6531571234',false],
     ['03-2161 1234','landline','60321611234',false],
     ['04-229 3248','landline','6042293248',false],
     ['088-123 456','landline','6088123456',false],
